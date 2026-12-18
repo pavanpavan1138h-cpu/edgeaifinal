@@ -1,0 +1,330 @@
+{
+ "info": {
+  "word_model": "ptq8",
+  "word_type": "int8",
+  "word_bits": 8,
+  "word_bytes": 43416,
+  "word_place": "flash",
+  "word_kernel": "c",
+  "gesture_model": "ptq8",
+  "gesture_type": "int8",
+  "gesture_bits": 8,
+  "gesture_bytes": 41048,
+  "gesture_place": "flash",
+  "gesture_kernel": "c",
+  "espnn": "yes",
+  "cpu_mhz": 240,
+  "sram_free": 324784,
+  "sram_largest": 262132,
+  "psram_size": 8388608,
+  "psram_free": 8115756,
+  "word_hop": 10,
+  "word_thr": "0.800",
+  "word_need": 2,
+  "word_cool": "1.00",
+  "gest_hop": 10,
+  "gest_thr": "0.800",
+  "gest_need": 2,
+  "gest_cool": "2.00",
+  "awake": "6.00"
+ },
+ "settings": "SETTINGS word_hop=10 word_thr=0.800 word_need=2 word_cool=1.00 gest_hop=10 gest_thr=0.800 gest_need=2 gest_cool=2.00 awake=6.00",
+ "bench": [
+  {
+   "model": "word",
+   "place": "flash",
+   "kernel": "c",
+   "warm": {
+    "avg_us": 4312.21,
+    "min_us": 4309,
+    "max_us": 4317
+   },
+   "cold": {
+    "avg_us": 4319.06,
+    "min_us": 4317,
+    "max_us": 4323
+   },
+   "error": null
+  },
+  {
+   "model": "word",
+   "place": "flash",
+   "kernel": "ansi",
+   "warm": {
+    "avg_us": 3042.1,
+    "min_us": 3041,
+    "max_us": 3047
+   },
+   "cold": {
+    "avg_us": 3048.63,
+    "min_us": 3047,
+    "max_us": 3054
+   },
+   "error": null
+  },
+  {
+   "model": "word",
+   "place": "flash",
+   "kernel": "simd",
+   "warm": {
+    "avg_us": 2225.86,
+    "min_us": 2224,
+    "max_us": 2230
+   },
+   "cold": {
+    "avg_us": 2231.98,
+    "min_us": 2230,
+    "max_us": 2236
+   },
+   "error": null
+  },
+  {
+   "model": "word",
+   "place": "sram",
+   "kernel": "c",
+   "warm": {
+    "avg_us": 3644.0,
+    "min_us": 3641,
+    "max_us": 3646
+   },
+   "cold": {
+    "avg_us": 3652.71,
+    "min_us": 3649,
+    "max_us": 3655
+   },
+   "error": null
+  },
+  {
+   "model": "word",
+   "place": "sram",
+   "kernel": "ansi",
+   "warm": {
+    "avg_us": 2378.63,
+    "min_us": 2376,
+    "max_us": 2382
+   },
+   "cold": {
+    "avg_us": 2386.93,
+    "min_us": 2385,
+    "max_us": 2390
+   },
+   "error": null
+  },
+  {
+   "model": "word",
+   "place": "sram",
+   "kernel": "simd",
+   "warm": {
+    "avg_us": 686.61,
+    "min_us": 683,
+    "max_us": 689
+   },
+   "cold": {
+    "avg_us": 694.95,
+    "min_us": 691,
+    "max_us": 697
+   },
+   "error": null
+  },
+  {
+   "model": "word",
+   "place": "psram",
+   "kernel": "c",
+   "warm": {
+    "avg_us": 4123.23,
+    "min_us": 4120,
+    "max_us": 4128
+   },
+   "cold": {
+    "avg_us": 4128.83,
+    "min_us": 4128,
+    "max_us": 4133
+   },
+   "error": null
+  },
+  {
+   "model": "word",
+   "place": "psram",
+   "kernel": "ansi",
+   "warm": {
+    "avg_us": 2851.29,
+    "min_us": 2847,
+    "max_us": 2853
+   },
+   "cold": {
+    "avg_us": 2856.09,
+    "min_us": 2852,
+    "max_us": 2857
+   },
+   "error": null
+  },
+  {
+   "model": "word",
+   "place": "psram",
+   "kernel": "simd",
+   "warm": {
+    "avg_us": 1354.4,
+    "min_us": 1350,
+    "max_us": 1359
+   },
+   "cold": {
+    "avg_us": 1363.3,
+    "min_us": 1361,
+    "max_us": 1368
+   },
+   "error": null
+  },
+  {
+   "model": "gesture",
+   "place": "flash",
+   "kernel": "c",
+   "warm": {
+    "avg_us": 4057.93,
+    "min_us": 4056,
+    "max_us": 4064
+   },
+   "cold": {
+    "avg_us": 4061.72,
+    "min_us": 4060,
+    "max_us": 4066
+   },
+   "error": null
+  },
+  {
+   "model": "gesture",
+   "place": "flash",
+   "kernel": "ansi",
+   "warm": {
+    "avg_us": 2847.72,
+    "min_us": 2843,
+    "max_us": 2849
+   },
+   "cold": {
+    "avg_us": 2852.4,
+    "min_us": 2848,
+    "max_us": 2854
+   },
+   "error": null
+  },
+  {
+   "model": "gesture",
+   "place": "flash",
+   "kernel": "simd",
+   "warm": {
+    "avg_us": 2083.08,
+    "min_us": 2081,
+    "max_us": 2088
+   },
+   "cold": {
+    "avg_us": 2097.54,
+    "min_us": 2096,
+    "max_us": 2102
+   },
+   "error": null
+  },
+  {
+   "model": "gesture",
+   "place": "sram",
+   "kernel": "c",
+   "warm": {
+    "avg_us": 3420.39,
+    "min_us": 3418,
+    "max_us": 3423
+   },
+   "cold": {
+    "avg_us": 3426.21,
+    "min_us": 3423,
+    "max_us": 3429
+   },
+   "error": null
+  },
+  {
+   "model": "gesture",
+   "place": "sram",
+   "kernel": "ansi",
+   "warm": {
+    "avg_us": 2224.69,
+    "min_us": 2223,
+    "max_us": 2229
+   },
+   "cold": {
+    "avg_us": 2229.72,
+    "min_us": 2228,
+    "max_us": 2233
+   },
+   "error": null
+  },
+  {
+   "model": "gesture",
+   "place": "sram",
+   "kernel": "simd",
+   "warm": {
+    "avg_us": 618.37,
+    "min_us": 615,
+    "max_us": 621
+   },
+   "cold": {
+    "avg_us": 623.25,
+    "min_us": 620,
+    "max_us": 626
+   },
+   "error": null
+  },
+  {
+   "model": "gesture",
+   "place": "psram",
+   "kernel": "c",
+   "warm": {
+    "avg_us": 3870.25,
+    "min_us": 3863,
+    "max_us": 3875
+   },
+   "cold": {
+    "avg_us": 3877.67,
+    "min_us": 3873,
+    "max_us": 3879
+   },
+   "error": null
+  },
+  {
+   "model": "gesture",
+   "place": "psram",
+   "kernel": "ansi",
+   "warm": {
+    "avg_us": 2668.51,
+    "min_us": 2665,
+    "max_us": 2671
+   },
+   "cold": {
+    "avg_us": 2673.24,
+    "min_us": 2670,
+    "max_us": 2675
+   },
+   "error": null
+  },
+  {
+   "model": "gesture",
+   "place": "psram",
+   "kernel": "simd",
+   "warm": {
+    "avg_us": 1248.93,
+    "min_us": 1246,
+    "max_us": 1253
+   },
+   "cold": {
+    "avg_us": 1259.07,
+    "min_us": 1257,
+    "max_us": 1263
+   },
+   "error": null
+  }
+ ],
+ "placement_errors": [],
+ "stress": [
+  {
+   "run": 1,
+   "valid": true,
+   "tail": "y up to 251.35 s (scores use stream time, so they still count)\nword     recall 0.94 (16/17)  precision 0.89  missed 1  false 2  avg delay 0.559 s\ngesture  recall 0.89 (23/26)  precision 0.79  missed 3  false 6  avg delay 0.676 s\nACTIONS  recall 0.90 (35/39)  precision 0.85  missed 4  wrong/extra 6  avg delay 0.63 s  false wake-ups per streamed hour 60.0\n   cancel   3/3 correct, 1 false\n   dnd      4/4 correct, 0 false\n   message  7/8 correct, 0 false\n   ring     4/4 correct, 0 false\n   urgent   1/2 correct, 0 false\n   visitor  16/18 correct, 5 false\nVALID run, saved run_03_stress1_152006.json\n"
+  }
+ ]
+}

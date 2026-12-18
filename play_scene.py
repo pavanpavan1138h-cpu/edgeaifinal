@@ -98,6 +98,7 @@ def main():
     if not r.startswith("READY"): sys.exit(r)
     events, actions, replies, summary, problems = [], [], [], {}, []
     reader_done = threading.Event()
+    sending_done = threading.Event()
     hubq = queue.Queue()
     t_wall0 = time.perf_counter()
 
@@ -107,7 +108,10 @@ def main():
                 try:
                     kind, seq, p = b.read_frame(timeout=30)
                 except TimeoutError:
-                    problems.append("the board sent nothing for 30 s"); return
+                    if sending_done.is_set():
+                        problems.append("the board sent nothing for 30 s after the stream ended")
+                        return
+                    continue
                 now = time.perf_counter() - t_wall0
                 if kind == "V":
                     tms, k, c, prob, us = struct.unpack("<IBBfI", p)
@@ -160,7 +164,16 @@ def main():
         pa = frame("A", 2 * k, audio[k * AUDIO_PER_TICK:(k + 1) * AUDIO_PER_TICK].astype("<i2").tobytes())
         pm = frame("M", 2 * k + 1, imu[k].astype("<i2").tobytes())
         try:
-            b.s.write(pa + pm); sent_bytes += len(pa) + len(pm)
+            packet = pa + pm
+            # Give the ESP32-S3 USB CDC receive buffer time to drain between packets.
+            for offset in range(0, len(packet), 64):
+                chunk = packet[offset:offset + 64]
+                written = b.s.write(chunk)
+                if written != len(chunk):
+                    raise IOError(f"short write: {written}/{len(chunk)} bytes")
+                if offset + len(chunk) < len(packet):
+                    time.sleep(0.003)
+            sent_bytes += len(packet)
         except Exception as ex:                                     # the port went away (unplugged, reset)
             problems.append(f"could not send to the board after {k * TICK:.1f} s: {type(ex).__name__}: {ex}"); break
         due = t0 + (k + 1) * TICK / a.speed
@@ -169,10 +182,13 @@ def main():
         else: late_max = max(late_max, lag)
     try:
         b.s.write(frame("E", 2 * ticks))
-    except Exception:
-        pass
+    except Exception as ex:
+        problems.append(f"could not send the end-of-stream marker: {type(ex).__name__}: {ex}")
+    sending_done.set()
     wall = time.perf_counter() - t0
-    reader_done.wait(timeout=20)
+    reader_done.wait(timeout=35)
+    if not reader_done.is_set():
+        problems.append("the board reader did not finish within 35 s after the stream ended")
     if hw:                                                          # every action gets its reply before saving
         t_wait = time.perf_counter()
         while not hubq.empty() or len(replies) < len(actions):

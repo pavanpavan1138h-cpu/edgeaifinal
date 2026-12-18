@@ -1,0 +1,197 @@
+{
+ "word": {
+  "true": 14,
+  "found": 13,
+  "correct": 10,
+  "missed": 4,
+  "false": 3,
+  "recall": 0.714,
+  "precision": 0.769,
+  "latency_avg_s": 0.548,
+  "missed_list": [
+   [
+    58.396,
+    "go"
+   ],
+   [
+    148.576,
+    "go"
+   ],
+   [
+    200.385,
+    "go"
+   ],
+   [
+    269.58,
+    "go"
+   ]
+  ],
+  "false_list": [
+   [
+    72.59,
+    "off"
+   ],
+   [
+    119.79,
+    "off"
+   ],
+   [
+    141.59,
+    "off"
+   ]
+  ]
+ },
+ "gesture": {
+  "true": 25,
+  "found": 25,
+  "correct": 20,
+  "missed": 5,
+  "false": 5,
+  "recall": 0.8,
+  "precision": 0.8,
+  "latency_avg_s": 0.923,
+  "missed_list": [
+   [
+    14.54,
+    "knock"
+   ],
+   [
+    104.736,
+    "knock"
+   ],
+   [
+    246.561,
+    "knock"
+   ],
+   [
+    277.639,
+    "tilt"
+   ],
+   [
+    286.745,
+    "tilt"
+   ]
+  ],
+  "false_list": [
+   [
+    15.2,
+    "tilt"
+   ],
+   [
+    277.8,
+    "circle"
+   ],
+   [
+    279.8,
+    "wave"
+   ],
+   [
+    287.0,
+    "circle"
+   ],
+   [
+    290.0,
+    "circle"
+   ]
+  ]
+ },
+ "actions": {
+  "true": 37,
+  "taken": 28,
+  "correct": 26,
+  "missed": 11,
+  "false": 2,
+  "recall": 0.703,
+  "precision": 0.929,
+  "latency_avg_s": 0.812,
+  "per_action": {
+   "cancel": {
+    "true": 2,
+    "correct": 2,
+    "false": 0
+   },
+   "dnd": {
+    "true": 2,
+    "correct": 0,
+    "false": 1
+   },
+   "message": {
+    "true": 5,
+    "correct": 5,
+    "false": 0
+   },
+   "ring": {
+    "true": 6,
+    "correct": 2,
+    "false": 0
+   },
+   "urgent": {
+    "true": 4,
+    "correct": 2,
+    "false": 0
+   },
+   "visitor": {
+    "true": 18,
+    "correct": 15,
+    "false": 1
+   }
+  },
+  "missed_list": [
+   [
+    14.54,
+    "visitor"
+   ],
+   [
+    18.16,
+    "ring"
+   ],
+   [
+    58.396,
+    "ring"
+   ],
+   [
+    104.736,
+    "visitor"
+   ],
+   [
+    108.452,
+    "urgent"
+   ],
+   [
+    200.385,
+    "ring"
+   ],
+   [
+    246.561,
+    "visitor"
+   ],
+   [
+    250.272,
+    "urgent"
+   ],
+   [
+    269.58,
+    "ring"
+   ],
+   [
+    277.639,
+    "dnd"
+   ],
+   [
+    286.745,
+    "dnd"
+   ]
+  ],
+  "false_list": [
+   [
+    15.2,
+    "dnd"
+   ],
+   [
+    279.8,
+    "visitor"
+   ]
+  ]
+ },
+ "false_wakes_per_hour": 12.0
+}
