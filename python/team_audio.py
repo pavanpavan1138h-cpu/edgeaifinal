@@ -29,7 +29,7 @@ The microphone records at up to 48 kHz. Allowed fs: 48000, 24000, 16000,
 12000, 8000, 6000, 4000. With antialias=False you get exactly what an ADC
 would give you with no filter in front of it.
 
-Listen to it:  python team_audio.py 7      (writes team_07_preview.wav)
+Listen to it:  python python/team_audio.py 7      (writes team_07_preview.wav)
 Needs: numpy
 """
 

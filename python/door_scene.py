@@ -2,9 +2,9 @@
 door_scene.py -- a "day at the door" for your team: what the doorbell's microphone and
 motion sensor would see, with the right answers attached.
 
-    python door_scene.py --team 7                 # writes scene_07.npz and scene_07_truth.json
-    python door_scene.py --team 7 --seconds 60    # a short one for testing
-    python door_scene.py --team 7 --day 2         # another day: new visitors (scene_07_day2.npz)
+    python python/door_scene.py --team 7                 # writes scene_07.npz and json/scene_07_truth.json
+    python python/door_scene.py --team 7 --seconds 60    # a short one for testing
+    python python/door_scene.py --team 7 --day 2         # another day: new visitors (scene_07_day2.npz)
 
 The scene is a continuous stream, not clips:
     audio   16 kHz int16, the room noise of your team (as in Assignment 2) with spoken words in it
@@ -35,6 +35,7 @@ import numpy as np
 
 import team_audio as TA
 import team_motion as TM
+from project_paths import JSON_DIR, PROJECT_ROOT
 
 FS_AUDIO, FS_IMU = 16000, TM.FS
 AWAKE_S = 6.0
@@ -205,8 +206,8 @@ def main():
     audio, imu, truth = make_scene(a.team, a.seconds, a.day)
     truth["day"] = a.day
     name = scene_name(a.team, a.day)
-    np.savez_compressed(f"{name}.npz", audio=audio, imu=imu)
-    json.dump(truth, open(f"{name}_truth.json", "w"), indent=1)
+    np.savez_compressed(PROJECT_ROOT / f"{name}.npz", audio=audio, imu=imu)
+    json.dump(truth, open(JSON_DIR / f"{name}_truth.json", "w"), indent=1)
     acts = {}
     for x in truth["actions"]: acts[x["action"]] = acts.get(x["action"], 0) + 1
     print(f"{name}: {a.seconds:.0f} s, {len(audio):,} audio samples, {len(imu):,} motion samples")

@@ -1,17 +1,17 @@
 """
 board_check.py -- measure your board, and check it can stream a whole day without losing anything.
 
-    python board_check.py --port COM5                       # the cost numbers: both models, every placement and kernel
-    python board_check.py --port COM5 --team 7 --stress 2   # + play your full day twice, each run must be VALID
+    python python/board_check.py --port COM5                       # the cost numbers: both models, every placement and kernel
+    python python/board_check.py --port COM5 --team 7 --stress 2   # + play your full day twice, each run must be VALID
 
 What it measures (with BENCH, on the models that are on the board now):
     every model x placement (flash, sram, psram) x kernel (c, ansi, simd for int8): time per run, warm and cold
     memory: each model's weights and biases, and free SRAM / PSRAM
 and from that, each model's share of the processor at your current hop settings.
-Results go to board_check.json and are printed as a table for your cost breakdown.
+Results go to json/board_check.json and are printed as a table for your cost breakdown.
 It puts the placements, kernels and settings back as it found them.
 
---stress N plays your day N times in real time through play_scene.py (5 minutes each) and reports
+--stress N plays your day N times in real time through python/play_scene.py (5 minutes each) and reports
 whether every run was VALID. Use it before the demo: if it fails, fix the cable or laptop first.
 """
 import argparse
@@ -20,6 +20,7 @@ import subprocess
 import sys
 
 from board_link import Board
+from project_paths import JSON_DIR, PROJECT_ROOT
 
 
 def bench(b, model, n, cold):
@@ -78,15 +79,16 @@ def main():
         res = []
         for i in range(a.stress):
             print(f"\nstress run {i + 1} of {a.stress}: 5 minutes ...")
-            p = subprocess.run([sys.executable, "play_scene.py", "--team", str(a.team), "--port", a.port, "--quiet",
-                                "--tag", f"stress{i + 1}"], capture_output=True, text=True)
+            p = subprocess.run([sys.executable, str(PROJECT_ROOT / "python" / "play_scene.py"),
+                                "--team", str(a.team), "--port", a.port, "--quiet",
+                                "--tag", f"stress{i + 1}"], capture_output=True, text=True, cwd=PROJECT_ROOT)
             ok = p.returncode == 0
             res.append(dict(run=i + 1, valid=ok, tail=p.stdout[-600:]))
             print("   VALID" if ok else "   INVALID\n" + p.stdout[-800:])
         out["stress"] = res
         print(f"\nstress: {sum(r['valid'] for r in res)} of {len(res)} runs valid")
-    json.dump(out, open("board_check.json", "w"), indent=1)
-    print("\nsaved board_check.json")
+    json.dump(out, open(JSON_DIR / "board_check.json", "w"), indent=1)
+    print("\nsaved json/board_check.json")
 
 
 if __name__ == "__main__":

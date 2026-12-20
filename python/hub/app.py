@@ -7,7 +7,7 @@ The doorbell board sends the hub only its DECISIONS (a few bytes each). For each
   3. writes a short reply for the owner with a small language model, or a template.
 
 Run it (in the project folder, in a second terminal):
-    uvicorn hub.app:app --port 8000
+    uvicorn hub.app:app --app-dir python --port 8000
 
 Where your Assignment 1 model comes from (set ONE of these before starting the hub):
     A1_URL=http://localhost:8001     your Assignment 1 server, running locally:

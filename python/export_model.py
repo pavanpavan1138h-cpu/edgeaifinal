@@ -1,8 +1,8 @@
 """
 export_model.py -- put one of your models into the doorbell sketch.
 
-    python export_model.py model_word.npz    --as word       # writes doorbell_system/word_model.h
-    python export_model.py model_gesture.npz --as gesture    # writes doorbell_system/gesture_model.h
+    python python/export_model.py model_word.npz    --as word       # writes doorbell_system/word_model.h
+    python python/export_model.py model_gesture.npz --as gesture    # writes doorbell_system/gesture_model.h
 
 The .npz files are the ones your notebooks save (save_float / save_int), exactly as in
 Assignments 3 and 4. A model can be float or int8, with any weight bits.

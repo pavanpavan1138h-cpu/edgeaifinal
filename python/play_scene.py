@@ -1,17 +1,17 @@
 """
 play_scene.py -- play your team's "day at the door" into the doorbell, live.
 
-    python play_scene.py --team 7 --port COM5 --tag baseline
-    python play_scene.py --team 7 --port COM5 --tag final --hub http://localhost:8000
-    python play_scene.py --team 7 --port COM5 --tag thr09 --set word_thr=0.9 gest_need=3
-    python play_scene.py --team 7 --port COM5 --day 2 --tag final
-    python play_scene.py --team 7 --port COM5 --seconds 60                   # just the first minute
+    python python/play_scene.py --team 7 --port COM5 --tag baseline
+    python python/play_scene.py --team 7 --port COM5 --tag final --hub http://localhost:8000
+    python python/play_scene.py --team 7 --port COM5 --tag thr09 --set word_thr=0.9 gest_need=3
+    python python/play_scene.py --team 7 --port COM5 --day 2 --tag final
+    python python/play_scene.py --team 7 --port COM5 --seconds 60                   # just the first minute
 
 The laptop is the front door: every 20 ms it sends the board 20 ms of sound (320 samples at
 16 kHz) and one motion sample (50 Hz), in real time. The board answers with what it detected
 ('V') and what it decided to do ('C'). Each action goes to the hub, if you give --hub.
 
-Saved as run_NN[_dayD]_TAG.json (never overwritten: a time is added if the name exists), with
+Saved as json/run_NN[_dayD]_TAG.json (never overwritten: a time is added if the name exists), with
 the settings, the models on the board and the scene, so a baseline and a final run can be compared
 fairly. The run is scored at the end (score_scene.py).
 
@@ -34,6 +34,7 @@ import numpy as np
 
 from board_link import Board, frame
 from door_scene import scene_name
+from project_paths import JSON_DIR, PROJECT_ROOT
 from score_scene import score, show
 
 KIT_VERSION = "2026-12-02"
@@ -59,11 +60,13 @@ def main():
     a = ap.parse_args()
 
     name = scene_name(a.team, a.day)
-    if not os.path.exists(f"{name}.npz"):
-        sys.exit(f"no {name}.npz: run  python door_scene.py --team {a.team} --day {a.day}  first")
-    scene_hash = hashlib.sha256(open(f"{name}.npz", "rb").read()).hexdigest()[:12]
-    sc = np.load(f"{name}.npz")
-    truth = json.load(open(f"{name}_truth.json"))
+    scene_path = PROJECT_ROOT / f"{name}.npz"
+    truth_path = JSON_DIR / f"{name}_truth.json"
+    if not scene_path.exists():
+        sys.exit(f"no {name}.npz: run  python python/door_scene.py --team {a.team} --day {a.day}  first")
+    scene_hash = hashlib.sha256(open(scene_path, "rb").read()).hexdigest()[:12]
+    sc = np.load(scene_path)
+    truth = json.load(open(truth_path))
     audio, imu = sc["audio"], sc["imu"]
     ticks = len(imu)
     if a.seconds:
@@ -224,9 +227,9 @@ def main():
                seconds=ticks * TICK, events=events, actions=actions, hub_replies=replies, summary=summary,
                laptop=dict(bytes_sent=sent_bytes, wall_s=round(wall, 2), late_max_s=round(late_max, 3),
                            frames_dropped_from_board=b.bad_frames, resyncs=b.resyncs))
-    out = f"run_{name[6:]}" + (f"_{a.tag}" if a.tag else "") + ".json"
-    if os.path.exists(out):
-        out = out[:-5] + datetime.datetime.now().strftime("_%H%M%S") + ".json"
+    out = JSON_DIR / (f"run_{name[6:]}" + (f"_{a.tag}" if a.tag else "") + ".json")
+    if out.exists():
+        out = out.with_name(out.stem + datetime.datetime.now().strftime("_%H%M%S") + out.suffix)
     json.dump(run, open(out, "w"), indent=1)
 
     print()

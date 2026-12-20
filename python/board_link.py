@@ -1,12 +1,12 @@
 """
 board_link.py -- talk to the doorbell board (Course Project).
 
-    python board_link.py ports                               list serial ports
-    python board_link.py --port COM5 info                    both models, memory, settings
-    python board_link.py --port COM5 send "SET word_thr=0.9"
-    python board_link.py --port COM5 send "PLACE gesture psram"
-    python board_link.py --port COM5 send "KERNEL word simd"
-    python board_link.py --port COM5 send "BENCH word n=200 cold=1"
+    python python/board_link.py ports                               list serial ports
+    python python/board_link.py --port COM5 info                    both models, memory, settings
+    python python/board_link.py --port COM5 send "SET word_thr=0.9"
+    python python/board_link.py --port COM5 send "PLACE gesture psram"
+    python python/board_link.py --port COM5 send "KERNEL word simd"
+    python python/board_link.py --port COM5 send "BENCH word n=200 cold=1"
 """
 import argparse
 import struct

@@ -1,11 +1,11 @@
 """
 doorbell_twin.py -- the doorbell's logic, run on your laptop. A "digital twin" of the board.
 
-    python doorbell_twin.py --team 7 --word model_word.npz --gesture model_gesture.npz
-    python doorbell_twin.py --team 7 --word model_word.npz --gesture model_gesture.npz --set word_thr=0.9 word_need=3
+    python python/doorbell_twin.py --team 7 --word model_word.npz --gesture model_gesture.npz
+    python python/doorbell_twin.py --team 7 --word model_word.npz --gesture model_gesture.npz --set word_thr=0.9 word_need=3
 
 It runs the same steps as the sketch, on the same scene, with the same settings, and writes
-twin_07.json, which score_scene.py scores exactly like a board run. Use it to try settings in
+json/twin_07.json, which python/score_scene.py scores exactly like a board run. Use it to try settings in
 seconds; then SET the ones you choose on the board and confirm them there. The board is what
 you demo and what you measure: the twin cannot tell you time, memory or anything about the chip.
 
@@ -27,6 +27,7 @@ from features import features
 from door_scene import WORD_ACTION, GESTURE_ACTION
 from team_audio import CLASSES as WORDS
 from team_motion import GESTURES
+from project_paths import JSON_DIR, PROJECT_ROOT
 
 DEFAULTS = dict(word_hop=10, word_thr=0.80, word_need=2, word_cool=1.0,
                 gest_hop=10, gest_thr=0.80, gest_need=2, gest_cool=2.0, awake=6.0)
@@ -145,13 +146,13 @@ def main():
         if k not in DEFAULTS: raise SystemExit(f"unknown setting {k}; choose from {', '.join(DEFAULTS)}")
     from door_scene import scene_name
     name = scene_name(a.team, a.day)
-    sc = np.load(f"{name}.npz")
+    sc = np.load(PROJECT_ROOT / f"{name}.npz")
     run = run_twin(a.team, a.word, a.gesture, settings, sc["audio"], sc["imu"])
     run["day"] = a.day
-    out = f"twin_{name[6:]}.json"
+    out = JSON_DIR / f"twin_{name[6:]}.json"
     json.dump(run, open(out, "w"), indent=1)
     from score_scene import score, show
-    show(score(run, json.load(open(f"{name}_truth.json"))))
+    show(score(run, json.load(open(JSON_DIR / f"{name}_truth.json"))))
     print(f"saved {out}")
 
 

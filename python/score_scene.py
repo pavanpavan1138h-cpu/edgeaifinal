@@ -1,8 +1,8 @@
 """
 score_scene.py -- how well did the doorbell do on the day at the door?
 
-    python score_scene.py run_07.json                 # a board run (from play_scene.py) or a twin run
-    python score_scene.py run_07.json --truth scene_07_truth.json
+    python python/score_scene.py json/run_07.json                 # a board run or a twin run
+    python python/score_scene.py json/run_07.json --truth json/scene_07_truth.json
 
 A detection counts as right if it has the right label and comes at most 0.5 s before or
 2.5 s after the true moment (the doorbell needs time to hear the whole word or gesture).
@@ -15,8 +15,10 @@ An invalid run (play_scene.py marked it) is not scored.
 """
 import argparse
 import json
+from pathlib import Path
 
 import numpy as np
+from project_paths import JSON_DIR
 
 EARLY, LATE = 0.5, 2.5
 
@@ -81,15 +83,18 @@ def main():
     ap.add_argument("run")
     ap.add_argument("--truth")
     a = ap.parse_args()
-    run = json.load(open(a.run))
+    run_path = Path(a.run)
+    run = json.load(open(run_path))
     if run.get("valid") is False:
         raise SystemExit("this run is marked INVALID (something was lost on the way): run it again. Problems: "
                          + "; ".join(run.get("problems", [])))
     from door_scene import scene_name
-    truth = json.load(open(a.truth or f"{scene_name(run['team'], run.get('day', 1))}_truth.json"))
+    truth_path = a.truth or JSON_DIR / f"{scene_name(run['team'], run.get('day', 1))}_truth.json"
+    truth = json.load(open(truth_path))
     s = score(run, truth)
     show(s)
-    json.dump(s, open(a.run.replace(".json", "_score.json"), "w"), indent=1)
+    score_path = run_path.with_name(f"{run_path.stem}_score.json")
+    json.dump(s, open(score_path, "w"), indent=1)
 
 
 if __name__ == "__main__":

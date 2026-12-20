@@ -1,5 +1,5 @@
 """
-hub/reply.py -- the short reply for the owner: a small language model if one is running, else a template.
+python/hub/reply.py -- the short reply for the owner: a small language model if one is running, else a template.
 
 The language model runs OFFLINE on your laptop with Ollama (https://ollama.com):
     ollama pull qwen2.5:0.5b        (about 400 MB, once)

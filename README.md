@@ -32,7 +32,7 @@ No microphone or motion sensor is attached. As in the assignments, **Python play
 
 ```
  LAPTOP: the front door              ESP32-S3: the doorbell                 LAPTOP: the home hub
- play_scene.py                       doorbell_system.ino                    hub/  (+ your Assignment 1 server)
+ python/play_scene.py                doorbell_system.ino                    python/hub/  (+ your Assignment 1 server)
  ---------------------               --------------------                   ----------------------------------
  A "day at the door":                Ears (A2): MFCC on the board           For every decision of the board:
  visitors wave, knock, speak,   -->  Word model (A3): your quantiser   -->  - counts today's visitors
@@ -72,7 +72,7 @@ always gets through.
   buffers and the input window, not just the parameters. A 2-bit model is still **stored one weight
   per byte** here: it is no smaller as built and no faster (there is no packed 2-bit kernel). How you
   would pack it, and what that would cost, is part of your analysis.
-- **The twin** (`doorbell_twin.py`) runs the board's logic on your laptop. In our tests it gave the
+- **The twin** (`python/doorbell_twin.py`) runs the board's logic on your laptop. In our tests it gave the
   same detections as the board's code for all 30 teams with kernel `c`; on your real board expect the
   same or nearly the same. With ESP-NN (`ansi`, `simd`) a few detections can differ (Assignment 4).
 
@@ -83,17 +83,19 @@ always gets through.
 | File | What it is | Do you change it? |
 |---|---|---|
 | `project_models.ipynb` | Makes your **word** model (new) and **gesture** model with **your own quantiser** (paste your five functions from Assignments 3 and 4; it tests them first), then tries settings on the twin. | Yes: paste your functions, choose methods and bits |
-| `door_scene.py` | Makes your team's day at the door, with the right answers. `--day N` gives a different day. | No |
-| `export_model.py` | Puts a model into the sketch: `--as word` or `--as gesture` | No |
+| `python/` | Python tools and modules, including `hub/`. Run the tools from the project root, e.g. `python python/door_scene.py`. | As noted below |
+| `json/` | Saved runs, scores, board checks, and generated scene truth files. | Generated |
+| `python/door_scene.py` | Makes your team's day at the door, with the right answers. `--day N` gives a different day. | No |
+| `python/export_model.py` | Puts a model into the sketch: `--as word` or `--as gesture` | No |
 | `doorbell_system/` | The board sketch. `door_logic.h` holds the detection and the door's rules: **the file to improve**. `mlp.h` runs your models, `features.h` is the Assignment 2 MFCC. | `door_logic.h`: yes |
-| `play_scene.py` | Plays the day into the board in real time, sends the decisions to the hub, checks nothing was lost, scores the run. | You may extend it |
-| `board_check.py` | Measures both models in every placement and kernel; `--stress N` checks your setup can stream whole days. | No |
-| `doorbell_twin.py` | The board's logic on your laptop: try settings in seconds. | You may, to try ideas |
-| `score_scene.py` | Scores a run against the right answers. | No |
-| `hub/` | The home hub: `app.py` (calls your Assignment 1 model, keeps do not disturb), `reply.py` (the reply). | Yes: improve the reply |
-| `board_link.py` | Talks to the board: `info`, `send "..."`. | No |
+| `python/play_scene.py` | Plays the day into the board in real time, sends the decisions to the hub, checks nothing was lost, scores the run. | You may extend it |
+| `python/board_check.py` | Measures both models in every placement and kernel; `--stress N` checks your setup can stream whole days. | No |
+| `python/doorbell_twin.py` | The board's logic on your laptop: try settings in seconds. | You may, to try ideas |
+| `python/score_scene.py` | Scores a run against the right answers. | No |
+| `python/hub/` | The home hub: `app.py` (calls your Assignment 1 model, keeps do not disturb), `reply.py` (the reply). | Yes: improve the reply |
+| `python/board_link.py` | Talks to the board: `info`, `send "..."`. | No |
 | `requirements.txt` | The tested Python package versions. | No |
-| `team_audio.py`, `speech_pool.npz`, `features.py`, `team_motion.py` | The sound and motion of your team, as in the assignments. | No |
+| `python/team_audio.py`, `python/speech_pool.npz`, `python/features.py`, `python/team_motion.py` | The sound and motion of your team, as in the assignments. | No |
 
 ---
 
@@ -111,14 +113,14 @@ always gets through.
    `model_word.npz` and `model_gesture.npz`.
 4. Put them on the board and upload `doorbell_system/doorbell_system.ino`:
    ```
-   python export_model.py model_word.npz --as word
-   python export_model.py model_gesture.npz --as gesture
+   python python/export_model.py model_word.npz --as word
+   python python/export_model.py model_gesture.npz --as gesture
    ```
 5. Make your day and play it (no hub yet). It takes 5 minutes; the result is your **baseline**:
    ```
-   python door_scene.py --team <TEAM>
-   python board_link.py --port <PORT> info
-   python play_scene.py --team <TEAM> --port <PORT> --tag baseline
+   python python/door_scene.py --team <TEAM>
+   python python/board_link.py --port <PORT> info
+   python python/play_scene.py --team <TEAM> --port <PORT> --tag baseline
    ```
    Before this, the board carries **demo models** trained at *another* door. Play one minute with
    them (`--seconds 60 --tag demo`): they hear words that were never said, because your door's hum,
@@ -126,8 +128,8 @@ always gets through.
 6. The hub, in two more terminals:
    ```
    cd <your Assignment 1 repo>  &&  uvicorn app.main:app --port 8001      # your battery server, now local
-   A1_URL=http://127.0.0.1:8001 uvicorn hub.app:app --port 8000          # in this folder
-   python play_scene.py --team <TEAM> --port <PORT> --hub http://localhost:8000
+   A1_URL=http://127.0.0.1:8001 uvicorn hub.app:app --app-dir python --port 8000
+   python python/play_scene.py --team <TEAM> --port <PORT> --hub http://localhost:8000
    ```
    On Windows set the variable first: `set A1_URL=http://127.0.0.1:8001` (cmd) or
    `$env:A1_URL="http://127.0.0.1:8001"` (PowerShell). The hub calls your server exactly as
@@ -153,23 +155,23 @@ always gets through.
    should guide you; say why.
 2. **Fit both on one board.** Where does each model live, which kernel, what does it cost?
    ```
-   python board_check.py --port <PORT>
-   python board_link.py --port <PORT> send "PLACE word sram"
-   python board_link.py --port <PORT> send "KERNEL gesture simd"
+   python python/board_check.py --port <PORT>
+   python python/board_link.py --port <PORT> send "PLACE word sram"
+   python python/board_link.py --port <PORT> send "KERNEL gesture simd"
    ```
 3. **Make detection work on a continuous stream.** The models run on sliding windows many times a
    second; your doorbell must decide when a word or a gesture really happened. Tune the settings
    (twin first, then the board), and **improve `door_logic.h`**.
    ```
-   python doorbell_twin.py --team <TEAM> --word model_word.npz --gesture model_gesture.npz --set word_thr=0.9
-   python play_scene.py --team <TEAM> --port <PORT> --set word_thr=0.9 gest_need=3 --tag thr09
+   python python/doorbell_twin.py --team <TEAM> --word model_word.npz --gesture model_gesture.npz --set word_thr=0.9
+   python python/play_scene.py --team <TEAM> --port <PORT> --set word_thr=0.9 gest_need=3 --tag thr09
    ```
    Settings: `word_hop word_thr word_need word_cool gest_hop gest_thr gest_need gest_cool awake`
    (meanings at the top of `door_logic.h`).
 4. **Tune on day 1 only, then freeze.** Choose your final settings and models using day 1. Then,
    without changing anything, run **day 2** (`door_scene.py --day 2`, then `--day 2` on the twin and
    the board). Day 2 tells you how your doorbell does on a day it has never seen. Report both.
-5. **Connect the hub** and improve the reply (`hub/reply.py`).
+5. **Connect the hub** and improve the reply (`python/hub/reply.py`).
 6. **Measure, evaluate, write.**
 
 **One deliberate improvement.** Choose at least one change (logic, settings, models, placement,
@@ -177,7 +179,7 @@ the reply), and show its effect with **before and after on both days**, with the
 placement, kernel and scene for the "before" and the "after" except the one thing you changed.
 Every run file records its settings, models, placement and kernel, so you can show this.
 
-**Runs are kept.** `--tag` names a run (`run_07_baseline.json`, `run_07_day2_final.json`); a run is
+**Runs are kept in `json/`.** `--tag` names a run (`json/run_07_baseline.json`, `json/run_07_day2_final.json`); a run is
 never overwritten (a time is added if the name exists). `--note "..."` records what you changed.
 
 > **Clues.** A 2-bit model is less *sure* of itself than an 8-bit one: look at its probabilities
@@ -264,8 +266,8 @@ Then answer:
 1. Your board, your laptop, the hub running with **your own Assignment 1 model**, your final models uploaded.
 2. Your instructor gives you a **day number you have not seen**. You run, live:
    ```
-   python door_scene.py --team <TEAM> --day <N>
-   python play_scene.py --team <TEAM> --port <PORT> --day <N> --hub http://localhost:8000 --tag demo
+   python python/door_scene.py --team <TEAM> --day <N>
+   python python/play_scene.py --team <TEAM> --port <PORT> --day <N> --hub http://localhost:8000 --tag demo
    ```
 3. While it plays, explain what the board is doing. At the end, the score appears.
 4. If the run is **INVALID**, you may run it again (up to twice). An invalid run is never marked down.
@@ -283,7 +285,7 @@ the door logic · placement, kernels and the cost breakdown · hub, evaluation a
    before and after, three errors (or near-misses) explained, responsible AI, an LLM log (what you
    asked, where it was wrong; or one line saying you used none), and **who did what**.
 2. **A GitHub link** with your notebook (with outputs), `model_word.npz`, `model_gesture.npz`, the
-   sketch as uploaded, your `hub/`, your `run_*.json` files and `board_check.json`.
+   sketch as uploaded, your `python/hub/`, and the saved run and board-check JSON files in `json/`.
 
 | Marks (40) | What earns them |
 |---|---|
@@ -300,8 +302,8 @@ the door logic · placement, kernels and the cost breakdown · hub, evaluation a
 |---|---|
 | `no PONG` | Port, cable (data, not charge-only), sketch not uploaded, USB CDC On Boot not Enabled. |
 | A test in the notebook fails | Its message names the function. Compare with your Assignment 3/4 notebook, where it worked. |
-| `export_model.py` refuses | It says which array is wrong. A word model takes 637 inputs, a gesture model 600. |
-| `RUN INVALID` | Not your algorithm. Check the cable and port, close other programs, run again. `board_check.py --stress 2` tests your setup. |
+| `python/export_model.py` refuses | It says which array is wrong. A word model takes 637 inputs, a gesture model 600. |
+| `RUN INVALID` | Not your algorithm. Check the cable and port, close other programs, run again. `python/board_check.py --stress 2` tests your setup. |
 | Board score far below the twin | Did you upload after exporting? Same settings (`GET`)? With ESP-NN small differences are normal. |
 | `WARNING: YOUR BATTERY MODEL IS NOT REACHABLE` | Start your Assignment 1 server on port 8001 (or use `A1_DIR`), then start the hub. |
 | `ERR this ESP32 core has no ESP-NN` | Use esp32 core 3.x, or stay with kernel `c`. |
